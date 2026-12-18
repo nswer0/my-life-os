@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MY LIFE OS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>MY LIFE OS｜私人生活系統</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f32;--panel2:#1a2940;--line:#293951;--text:#eef4ff;--muted:#9fb0c8;--accent:#70dfbd;--accent2:#91a9ff;--danger:#ff8f9a;--warn:#ffd27a;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% -10%,#203657 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{padding:22px 18px 14px;position:sticky;top:0;background:#0b1220ed;backdrop-filter:blur(14px);z-index:5;border-bottom:1px solid #26364d}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:800}.date{color:var(--muted);font-size:12px}
+h1{font-size:25px;margin:7px 0 2px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}.sub{color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:16px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#101b2bea;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:5px 3px;min-width:50px}nav button b{display:block;font-size:19px;font-weight:500}nav button.active{color:var(--accent)}
+.page{display:none}.page.active{display:block}
+.card{background:linear-gradient(145deg,var(--panel),#111b2b);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:0 8px 24px #0002}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px}.stat strong{font-size:23px;display:block}.stat span{color:var(--muted);font-size:12px}
+.progress{height:9px;border-radius:20px;background:#27364b;overflow:hidden;margin:9px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:20px}
+button,.btn{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:10px 13px;font:inherit;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#082019;font-weight:800}
+button.ghost{background:transparent}button.danger{color:var(--danger);border-color:#78434d}
+button.small{padding:6px 9px;font-size:12px}
+input,select,textarea{width:100%;background:#0d1727;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px;font:inherit;margin:5px 0 10px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0}
+label{display:block;color:var(--muted);font-size:12px;margin-top:8px}
+.task{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid #26364d}.task:last-child{border:0}.task .tcopy{flex:1}.task strong{display:block}.task small{color:var(--muted)}
+.pill{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--muted)}
+.notice{padding:11px 13px;border-radius:12px;background:#25334a;color:#dce8ff;font-size:13px;margin:10px 0}
+.good{color:var(--accent)}.bad{color:var(--danger)}.muted{color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions>*{flex:1}
+.big{font-size:30px;font-weight:800}.empty{text-align:center;color:var(--muted);padding:22px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted)}
+details{border-top:1px solid var(--line);padding:11px 0}summary{cursor:pointer;font-weight:700}
+footer{text-align:center;color:#71829b;font-size:11px;padding:18px}
+@media(min-width:650px){main{padding:22px}.grid.three{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">MY LIFE OS · PERSONAL</div><div class="date" id="todayLabel"></div></div>
+ <h1 id="greeting">把生活掌握在自己手上。</h1><div class="sub">每天一點進步，累積自己的選擇權。</div>
+</header>
+<main>
+<section class="page active" id="home">
+ <div class="card">
+  <div class="row"><h2>今日總覽</h2><span class="pill" id="dayStatus">尚未結算</span></div>
+  <div class="grid">
+   <div class="stat"><strong id="doneCount">0/0</strong><span>今日完成任務</span></div>
+   <div class="stat"><strong id="percent">0%</strong><span>今日完成率</span></div>
+   <div class="stat"><strong id="waterTotal">0 ml</strong><span>今日飲水</span></div>
+   <div class="stat"><strong id="drinkTotal">0 杯</strong><span>今日含糖／其他飲料</span></div>
+  </div>
+  <div class="progress"><i id="dailyBar" style="width:0%"></i></div>
+  <div class="row"><span class="sub">每日目標：至少完成 80%</span><strong id="goalText">還有進步空間</strong></div>
+ </div>
+ <div class="card"><div class="row"><h2>今天要做的事</h2><button class="small" onclick="openTab('tasks')">管理任務</button></div><div id="homeTasks"></div></div>
+ <div class="grid">
+  <div class="stat"><span>目前可用結餘</span><strong id="homeBalance">$0</strong></div>
+  <div class="stat"><span>90 天挑戰</span><strong id="challengeDay">第 1 天</strong></div>
+ </div>
+ <div class="notice">未達 80% 不代表失敗。系統會安排一項短補救任務，禁止用少吃飯、熬夜或過度運動作為懲罰。</div>
+</section>
+
+<section class="page" id="tasks">
+ <div class="row"><h2>每日任務清單</h2><button class="small" onclick="resetToday()">重設今日勾選</button></div>
+ <div class="card"><div class="row"><div><div class="big" id="taskPercent">0%</div><div class="sub">今日完成率</div></div><div style="text-align:right"><div class="big" id="taskFraction">0/0</div><div class="sub">完成項目</div></div></div><div class="progress"><i id="taskBar" style="width:0%"></i></div><div id="taskList"></div></div>
+ <div class="card"><h3>新增自己的任務</h3><label>任務名稱</label><input id="newTaskName" placeholder="例如：整理書桌 10 分鐘"><label>所屬目標</label><select id="newTaskCategory"><option>生活管理</option><option>學業與證照</option><option>金錢能力</option><option>創作者</option><option>健康與運動</option></select><button class="primary" onclick="addTask()">加入今日任務</button>
+ <div class="sub" style="margin-top:8px">預設任務會依星期安排；自訂任務可自行刪除。</div></div>
+ <div class="card"><h3>未達 80% 的補救機制</h3><p class="sub">如果今天完成率低於 80%，挑一項 10～15 分鐘的補救行動，並寫下原因。補救不會把完成率改成 100%。</p><label>今天沒完成的主要原因</label><select id="missReason"><option>時間安排不合理</option><option>手機分心</option><option>太累／需要休息</option><option>臨時有事</option><option>任務設定太多</option><option>其他</option></select><label>明天的一個小調整</label><input id="tomorrowFix" placeholder="例如：回家先讀書 25 分鐘"><button onclick="saveReflection()">保存今日檢討</button></div>
+</section>
+
+<section class="page" id="health">
+ <h2>健康與訓練</h2>
+ <div class="card"><div class="row"><h3>飲水紀錄</h3><strong id="waterBig">0 / 2000 ml</strong></div><div class="progress"><i id="waterBar" style="width:0%"></i></div><div class="actions"><button onclick="addWater(250)">＋250 ml</button><button onclick="addWater(500)">＋500 ml</button><button class="ghost" onclick="addWater(-250)">－250 ml</button></div><label>自訂飲水量 ml</label><input type="number" id="waterCustom" placeholder="例如 350"><button onclick="customWater()">新增飲水</button><p class="sub">2000 ml 是初始追蹤目標，不是每個人都必須喝到的醫療標準；依天氣、活動量與身體狀況調整，不要短時間大量灌水。</p></div>
+ <div class="card"><h3>飲料紀錄</h3><div class="grid"><div><label>飲料種類</label><select id="drinkType"><option>含糖飲料</option><option>無糖茶</option><option>咖啡／其他含咖啡因</option><option>汽水</option><option>果汁</option><option>其他</option></select></div><div><label>容量 ml</label><input id="drinkMl" type="number" placeholder="例如 500"></div></div><button class="primary" onclick="addDrink()">記錄這杯飲料</button><div id="drinkLog"></div><div class="notice">週報會統計各類飲料杯數與容量，不用因為喝了一杯就責備自己。</div></div>
+ <div class="card"><h3>全身阻力訓練</h3><p class="sub">每週 3 次，非連續日。先熟悉動作、控制速度、保留餘力；關節或肌腱疼痛就停止。</p><div id="workoutPlan"></div><details><summary>訓練原則與動作細節</summary><p class="sub">A 日：椅子深蹲 2×8–12、啞鈴羅馬尼亞硬舉 2×8–10、啞鈴划船 2×8–12、斜板伏地挺身 2×6–10、提踵 2×10–15。</p><p class="sub">B 日：臀橋 2×10–12、分腿蹲扶穩 2×6–8／側、啞鈴地板推 2×8–12、單手划船 2×8–12、鳥狗式 2×8／側。</p><p class="sub">每次先暖身 5–8 分鐘。使用能保持動作穩定的輕重量，下降約 2–3 秒，不追求疼痛或力竭。肌腱適應需要循序漸進，不能靠每天大量負重硬練。</p></details></div>
+ <div class="card"><h3>有氧活動紀錄</h3><div class="grid"><div><label>活動</label><select id="cardioType"><option>快走</option><option>騎腳踏車</option><option>慢跑</option><option>羽球</option><option>其他</option></select></div><div><label>分鐘</label><input type="number" id="cardioMin" placeholder="例如 20"></div></div><button onclick="addCardio()">新增有氧紀錄</button><div id="cardioLog" class="sub"></div></div>
+</section>
+
+<section class="page" id="money">
+ <h2>金錢管理</h2>
+ <div class="card"><div class="grid"><div class="stat"><span>目前結餘</span><strong id="balance">$0</strong></div><div class="stat"><span>累計收入</span><strong id="income">$0</strong></div><div class="stat"><span>累計支出</span><strong id="expense">$0</strong></div><div class="stat"><span>儲蓄目標</span><strong id="savingProgress">0%</strong></div></div></div>
+ <div class="card"><h3>新增一筆紀錄</h3><label>類型</label><select id="moneyType"><option value="income">收入</option><option value="expense">支出</option></select><label>金額（元）</label><input type="number" min="1" id="moneyAmount" placeholder="從 0 元開始累積"><label>分類</label><select id="moneyCategory"><option>零用錢</option><option>工作／合法收入</option><option>創作收入</option><option>餐飲</option><option>交通</option><option>娛樂</option><option>學習</option><option>其他</option></select><label>備註</label><input id="moneyNote" placeholder="這筆錢的用途"><button class="primary" onclick="addMoney()">保存紀錄</button></div>
+ <div class="card"><h3>設定存款目標</h3><label>目標金額（元）</label><input type="number" id="savingTarget" placeholder="例如 5000"><button onclick="saveTarget()">更新目標</button><div class="progress"><i id="savingBar" style="width:0%"></i></div></div>
+ <div class="card"><div class="row"><h3>收支明細</h3><button class="small" onclick="exportCSV()">匯出 CSV</button></div><div id="moneyLog"></div></div>
+</section>
+
+<section class="page" id="goals">
+ <h2>人生目標追蹤</h2>
+ <div id="goalCards"></div>
+ <div class="card"><h3>新增自己的里程碑</h3><label>目標</label><input id="goalName" placeholder="例如：完成丙級術科練習"><label>分類</label><select id="goalCategory"><option>生活管理</option><option>學業與證照</option><option>金錢</option><option>創作者</option></select><label>預計完成日期</label><input id="goalDate" type="date"><button class="primary" onclick="addGoal()">新增目標</button></div>
+</section>
+
+<section class="page" id="review">
+ <h2>每週回顧</h2>
+ <div class="card"><div class="row"><div><div class="sub">本週平均任務完成率</div><div class="big" id="weekPercent">—</div></div><div><div class="sub">完成任務數</div><div class="big" id="weekTasks">0</div></div></div><div class="progress"><i id="weekBar" style="width:0%"></i></div><div class="grid"><div class="stat"><span>本週飲水總量</span><strong id="weekWater">0 L</strong></div><div class="stat"><span>本週飲料杯數</span><strong id="weekDrinks">0</strong></div><div class="stat"><span>本週運動分鐘</span><strong id="weekExercise">0</strong></div><div class="stat"><span>本週收支淨額</span><strong id="weekNet">$0</strong></div></div></div>
+ <div class="card"><h3>七天任務完成狀況</h3><div id="weekDays"></div></div>
+ <div class="card"><h3>飲料與飲水分析</h3><div id="drinkAnalysis"></div></div>
+ <div class="card"><h3>本週做得好的地方</h3><textarea id="weekWin" rows="2" placeholder="寫下三件值得肯定自己的事"></textarea><h3>下週最重要的調整</h3><textarea id="weekNext" rows="2" placeholder="下週只挑一到兩件最重要的改善"></textarea><button class="primary" onclick="saveWeekly()">保存本週回顧</button></div>
+</section>
+
+<section class="page" id="settings">
+ <h2>設定與資料</h2>
+ <div class="card"><h3>隱私與備份</h3><p class="sub">紀錄預設只存在這個瀏覽器的本機儲存空間。這不等於加密或登入保護；共用裝置請勿存放敏感資料。</p><div class="actions"><button class="primary" onclick="backup()">匯出完整備份 JSON</button><button onclick="document.getElementById('restoreFile').click()">匯入備份 JSON</button></div><input id="restoreFile" type="file" accept="application/json" hidden onchange="restore(event)"><button class="danger" style="width:100%;margin-top:12px" onclick="clearAll()">清除本機所有資料</button></div>
+ <div class="card"><h3>安裝到 iPhone 主畫面</h3><ol class="sub"><li>先將網站部署到 HTTPS 網址。</li><li>用 Safari 開啟該網址。</li><li>點選分享按鈕。</li><li>選擇「加入主畫面」。</li><li>確認名稱後按「加入」。</li></ol><p class="sub">若你目前是直接開啟下載的 HTML 檔，PWA 安裝與離線快取可能無法啟用。</p></div>
+ <div class="card"><h3>資料管理</h3><p class="sub">建議每週日匯出備份。重新安裝、清除 Safari 網站資料或更換裝置前，先備份。</p><div class="row"><span class="sub">挑戰開始日</span><strong id="startDate"></strong></div></div>
+</section>
+<footer>MY LIFE OS · 你的生活由你慢慢建立</footer>
+</main>
+<nav>
+ <button class="active" onclick="openTab('home',this)"><b>⌂</b>首頁</button>
+ <button onclick="openTab('tasks',this)"><b>✓</b>任務</button>
+ <button onclick="openTab('health',this)"><b>♡</b>健康</button>
+ <button onclick="openTab('money',this)"><b>＄</b>金錢</button>
+ <button onclick="openTab('goals',this)"><b>◎</b>目標</button>
+ <button onclick="openTab('review',this)"><b>▤</b>週報</button>
+ <button onclick="openTab('settings',this)"><b>⚙</b>設定</button>
+</nav>
+<script>
+const KEY='mylifeos_v2';
+const today=()=>new Date().toISOString().slice(0,10);
+const dateObj=s=>new Date(s+'T12:00:00');
+const fmt=n=>'$'+Number(n||0).toLocaleString('zh-TW');
+const defaultTasks=[
+ ['固定時間起床並整理床鋪','生活管理','每日'],['讀書／複習 90 分鐘','學業與證照','每日'],['喝水並記錄飲料','健康與運動','每日'],['整理環境 5 分鐘','生活管理','每日'],['睡前檢視今天並安排明天','生活管理','每日'],
+ ['全身阻力訓練 A','健康與運動','週一'],['室內配線／基本電學練習 30 分鐘','學業與證照','週一'],['創作企劃或影片 30 分鐘','創作者','週二'],['全身阻力訓練 B','健康與運動','週三'],['證照術科練習 30 分鐘','學業與證照','週三'],['發布或剪輯一支內容','創作者','週四'],['全身阻力訓練 A','健康與運動','週五'],['檢查本週收支','金錢能力','週六'],['朋友／興趣／休息時間','生活管理','週六'],['完成本週回顧','生活管理','週日']
+];
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{start:today(),days:{},money:[],goals:[],saving:0,weekly:{}}}catch(e){return {start:today(),days:{},money:[],goals:[],saving:0,weekly:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function day(){if(!data.days[today()])data.days[today()]={checks:{},custom:[],water:0,drinks:[],cardio:[],reflection:{}};return data.days[today()]}
+function tasksFor(date=today()){let d=dateObj(date).getDay();let weekday=['週日','週一','週二','週三','週四','週五','週六'][d];let base=defaultTasks.filter(t=>t[2]==='每日'||t[2]===weekday).map((t,i)=>({id:'d'+defaultTasks.indexOf(t),name:t[0],cat:t[1]}));let extra=(data.days[date]?.custom||[]);return base.concat(extra)}
+function openTab(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');else [...document.querySelectorAll('nav button')].find(x=>x.getAttribute('onclick')?.includes("'"+id+"'"))?.classList.add('active');window.scrollTo(0,0);render()}
+function addTask(){let name=document.getElementById('newTaskName').value.trim();if(!name)return alert('請先輸入任務名稱');day().custom.push({id:'c'+Date.now(),name,cat:document.getElementById('newTaskCategory').value});document.getElementById('newTaskName').value='';save()}
+function toggleTask(id,checked){day().checks[id]=checked;save()}
+function resetToday(){if(confirm('確定重設今天的勾選狀態？')){day().checks={};save()}}
+function pct(date=today()){let ts=tasksFor(date),checks=data.days[date]?.checks||{},done=ts.filter(t=>checks[t.id]).length;return {done,total:ts.length,p:ts.length?Math.round(done/ts.length*100):0}}
+function addWater(n){day().water=Math.max(0,day().water+n);save()}
+function customWater(){let n=Number(document.getElementById('waterCustom').value);if(n>0){addWater(n);document.getElementById('waterCustom').value=''}}
+function addDrink(){let type=document.getElementById('drinkType').value,ml=Number(document.getElementById('drinkMl').value)||0;day().drinks.push({type,ml,time:new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})});document.getElementById('drinkMl').value='';save()}
+function addCardio(){let type=document.getElementById('cardioType').value,min=Number(document.getElementById('cardioMin').value);if(min>0){day().cardio.push({type,min});document.getElementById('cardioMin').value='';save()}}
+function addMoney(){let amount=Number(document.getElementById('moneyAmount').value);if(!(amount>0))return alert('請輸入大於 0 的金額');data.money.unshift({id:Date.now(),date:today(),type:document.getElementById('moneyType').value,amount,cat:document.getElementById('moneyCategory').value,note:document.getElementById('moneyNote').value});document.getElementById('moneyAmount').value='';document.getElementById('moneyNote').value='';save()}
+function delMoney(id){if(confirm('刪除這筆紀錄？')){data.money=data.money.filter(x=>x.id!==id);save()}}
+function saveTarget(){data.saving=Math.max(0,Number(document.getElementById('savingTarget').value)||0);save()}
+function addGoal(){let name=document.getElementById('goalName').value.trim();if(!name)return alert('請輸入目標名稱');data.goals.push({id:Date.now(),name,cat:document.getElementById('goalCategory').value,date:document.getElementById('goalDate').value,done:false});document.getElementById('goalName').value='';save()}
+function goalToggle(id,v){let g=data.goals.find(x=>x.id===id);if(g)g.done=v;save()}
+function delGoal(id){data.goals=data.goals.filter(x=>x.id!==id);save()}
+function saveReflection(){day().reflection={reason:document.getElementById('missReason').value,fix:document.getElementById('tomorrowFix').value};save();alert('今日檢討已保存')}
+function mondayOf(date){let d=dateObj(date),n=(d.getDay()+6)%7;d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)}
+function weekDates(){let mon=mondayOf(today()),d=dateObj(mon);return Array.from({length:7},(_,i)=>{let x=new Date(d);x.setDate(d.getDate()+i);return x.toISOString().slice(0,10)})}
+function saveWeekly(){data.weekly[mondayOf(today())]={win:document.getElementById('weekWin').value,next:document.getElementById('weekNext').value};save();alert('本週回顧已保存')}
+function render(){
+ let d=day(),p=pct(),ts=tasksFor(),label=new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'});document.getElementById('todayLabel').textContent=label;document.getElementById('startDate').textContent=data.start;document.getElementById('challengeDay').textContent='第 '+(Math.max(1,Math.floor((dateObj(today())-dateObj(data.start))/86400000)+1))+' 天';
+ document.getElementById('doneCount').textContent=p.done+'/'+p.total;document.getElementById('percent').textContent=p.p+'%';document.getElementById('dailyBar').style.width=p.p+'%';document.getElementById('goalText').textContent=p.p>=80?'達成今日標準':p.p+'%／補救一小步';document.getElementById('dayStatus').textContent=p.p>=80?'達標':p.p>0?'進行中':'尚未開始';
+ document.getElementById('waterTotal').textContent=d.water+' ml';document.getElementById('drinkTotal').textContent=d.drinks.length+' 杯';document.getElementById('homeBalance').textContent=fmt(balance());document.getElementById('homeTasks').innerHTML=ts.slice(0,5).map(t=>`<div class="task"><input type="checkbox" ${d.checks[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked)"><div class="tcopy"><strong>${esc(t.name)}</strong><small>${esc(t.cat)}</small></div></div>`).join('')||'<div class="empty">今天沒有任務</div>';
+ document.getElementById('taskPercent').textContent=p.p+'%';document.getElementById('taskFraction').textContent=p.done+'/'+p.total;document.getElementById('taskBar').style.width=p.p+'%';document.getElementById('taskList').innerHTML=ts.map(t=>`<div class="task"><input type="checkbox" ${d.checks[t.id]?'checked':''} onchange="toggleTask('${t.id}',this.checked)"><div class="tcopy"><strong>${esc(t.name)}</strong><small>${esc(t.cat)}</small></div>${t.id[0]==='c'?`<button class="small danger" onclick="deleteCustom('${t.id}')">刪除</button>`:''}</div>`).join('');
+ document.getElementById('waterBig').textContent=d.water+' / 2000 ml';document.getElementById('waterBar').style.width=Math.min(100,d.water/2000*100)+'%';document.getElementById('drinkLog').innerHTML=d.drinks.map((x,i)=>`<div class="row sub"><span>${x.time} · ${esc(x.type)} · ${x.ml} ml</span><button class="small danger" onclick="delDrink(${i})">刪除</button></div>`).join('')||'<p class="sub">今天還沒有飲料紀錄。</p>';
+ document.getElementById('workoutPlan').innerHTML=`<div class="notice">今天建議：${new Date().getDay()===1||new Date().getDay()===5?'A 日全身訓練':new Date().getDay()===3?'B 日全身訓練':'休息、散步或輕鬆活動'}。不需要連續日重訓。</div><p class="sub">每週可安排：週一 A、週三 B、週五 A；下週從 B 開始交替。</p>`;
+ document.getElementById('cardioLog').innerHTML=d.cardio.map(x=>`${esc(x.type)} ${x.min} 分鐘`).join('、')||'尚無紀錄';
+ let inc=data.money.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),exp=data.money.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);document.getElementById('balance').textContent=fmt(inc-exp);document.getElementById('income').textContent=fmt(inc);document.getElementById('expense').textContent=fmt(exp);let sp=data.saving?Math.min(100,Math.round(Math.max(0,inc-exp)/data.saving*100)):0;document.getElementById('savingProgress').textContent=sp+'%';document.getElementById('savingBar').style.width=sp+'%';document.getElementById('savingTarget').value=data.saving||'';document.getElementById('moneyLog').innerHTML=data.money.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><strong>${x.type==='income'?'+':'−'}${fmt(x.amount)}</strong><div class="sub">${x.date} · ${esc(x.cat)} ${esc(x.note||'')}</div></div><button class="small danger" onclick="delMoney(${x.id})">刪除</button></div>`).join('')||'<div class="empty">目前結餘從 $0 開始。</div>';
+ document.getElementById('goalCards').innerHTML=data.goals.map(g=>`<div class="card"><div class="row"><strong>${esc(g.name)}</strong><input type="checkbox" ${g.done?'checked':''} onchange="goalToggle(${g.id},this.checked)"></div><div class="sub">${esc(g.cat)} · ${g.date||'未設定日期'} · ${g.done?'已完成':'進行中'}</div><button class="small danger" style="margin-top:8px" onclick="delGoal(${g.id})">刪除目標</button></div>`).join('')||'<div class="empty">先新增一個你想完成的里程碑。</div>';
+ let dates=weekDates(),rows=dates.map(dt=>({dt,...pct(dt)})),avg=Math.round(rows.reduce((a,x)=>a+x.p,0)/7),wDone=rows.reduce((a,x)=>a+x.done,0),water=dates.reduce((a,x)=>a+(data.days[x]?.water||0),0),drinks=dates.reduce((a,x)=>a+(data.days[x]?.drinks.length||0),0),exercise=dates.reduce((a,x)=>a+(data.days[x]?.cardio||[]).reduce((s,c)=>s+c.min,0),0),net=data.money.filter(x=>dates.includes(x.date)).reduce((a,x)=>a+(x.type==='income'?x.amount:-x.amount),0);
+ document.getElementById('weekPercent').textContent=avg+'%';document.getElementById('weekTasks').textContent=wDone;document.getElementById('weekBar').style.width=avg+'%';document.getElementById('weekWater').textContent=(water/1000).toFixed(1)+' L';document.getElementById('weekDrinks').textContent=drinks;document.getElementById('weekExercise').textContent=exercise;document.getElementById('weekNet').textContent=fmt(net);document.getElementById('weekDays').innerHTML=rows.map(x=>`<div class="row" style="padding:7px 0"><span>${x.dt} ${['日','一','二','三','四','五','六'][dateObj(x.dt).getDay()]}</span><span>${x.done}/${x.total} · <strong>${x.p}%</strong></span></div>`).join('');
+ let types={};dates.forEach(dt=>(data.days[dt]?.drinks||[]).forEach(x=>types[x.type]=(types[x.type]||0)+1));document.getElementById('drinkAnalysis').innerHTML=`<p>本週共記錄 <strong>${drinks} 杯</strong>飲料，飲水總量 <strong>${(water/1000).toFixed(1)} L</strong>。</p>`+(Object.keys(types).length?Object.entries(types).map(([k,v])=>`<div class="row sub"><span>${esc(k)}</span><strong>${v} 杯</strong></div>`).join(''):'<p class="sub">尚無飲料資料，持續記錄後會出現分類分析。</p>');
+ let wr=data.weekly[mondayOf(today())]||{};document.getElementById('weekWin').value=wr.win||'';document.getElementById('weekNext').value=wr.next||'';
+}
+function deleteCustom(id){day().custom=day().custom.filter(x=>x.id!==id);delete day().checks[id];save()}
+function delDrink(i){day().drinks.splice(i,1);save()}
+function balance(){return data.money.reduce((a,x)=>a+(x.type==='income'?x.amount:-x.amount),0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});download(blob,'my-life-os-backup-'+today()+'.json')}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.money)throw Error();data=x;save();alert('備份匯入成功')}catch(err){alert('檔案格式不正確')}};r.readAsText(f)}
+function exportCSV(){let lines=['日期,類型,金額,分類,備註',...data.money.map(x=>[x.date,x.type==='income'?'收入':'支出',x.amount,x.cat,x.note].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))];download(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),'my-life-os-money.csv')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function clearAll(){if(confirm('這會刪除這個瀏覽器裡的所有生活紀錄，且無法復原。確定已備份並要清除？')){localStorage.removeItem(KEY);data=load();render()}}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
